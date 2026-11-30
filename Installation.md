@@ -297,12 +297,39 @@ sudo pacman -S mesa lib32-mesa xf86-video-amdgpu vulkan-radeon lib32-vulkan-rade
 
 <br>
 
-## CUDA
-```bash
-sudo pacman -S cuda
+## NVIDIA GPU Configuration
+- These configurations assume you're using the proprietary NVIDIA kernel modules and GRUB. Ensure the NVIDIA modules are compatible with your installed kernel and driver package.
+
+### 1. Configure NVIDIA Kernel Modules
+- Add the following line to /etc/mkinitcpio.conf
+- Explanation: Ensures that the essential NVIDIA kernel modules are loaded early during the boot process. This helps initialize the NVIDIA GPU and its display components before the graphical environment starts.
+```text
+MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 ```
 
-<br>
+### 2. Configure GRUB Kernel Parameters
+- Explanation: Configures the kernel boot parameters to optimize NVIDIA GPU initialization and system security.
+```text
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native apparmor=1 lsm=landlock,lockdown,yama,apparmor,bpf"
+```
+
+### 3. Apply the Configuration Changes
+- After modifying both files, regenerate the initramfs and update GRUB:
+```bash
+sudo mkinitcpio -P
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+| Option                                    | Purpose                                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| `loglevel=3 quiet rhgb`                   | Reduces boot messages and provides a cleaner startup experience.                 |
+| `rd.driver.blacklist=nouveau,nova_core`   | Prevents Nouveau and Nova Core drivers from loading during the initramfs stage.  |
+| `modprobe.blacklist=nouveau,nova_core`    | Prevents Nouveau and Nova Core drivers from being loaded through `modprobe`.     |
+| `nvidia-drm.modeset=1`                    | Enables NVIDIA DRM Kernel Mode Setting (KMS) for improved Wayland compatibility. |
+| `nvidia-drm.fbdev=1`                      | Enables NVIDIA DRM framebuffer device support.                                   |
+| `acpi_backlight=native`                   | Uses native ACPI backlight control for laptop screen brightness.                 |
+| `apparmor=1`                              | Enables the AppArmor security module.                                            |
+| `lsm=landlock,lockdown,yama,apparmor,bpf` | Specifies the order in which Linux Security Modules (LSMs) are initialized.      |
 
 ---
 
@@ -337,19 +364,19 @@ reboot
 
 ## Step 12. Firewalld
 ```bash
-# Install firewalld and the graphical configuration tool
-sudo pacman -S firewalld network-manager-applet
+# Install firewalld and the graphical configuration too
+sudo pacman -S --noconfirm firewalld firewall-config
 
 # Enable and start the service
 sudo systemctl enable --now firewalld
 
 sudo nano /etc/default/grub
-GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native apparmor=1 lsm=landlock,lockdown,yama,apparmor,bpf"
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native lsm=landlock,lockdown,yama,bpf"
 # Ctrl + O, Enter, then Ctrl + X
 
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 
-sudo pacman -S firewall-config
+
 
 # Automatically inject nvidia modules into mkinitcpio.conf for early loading (KMS)
 sudo sed -i 's/^MODULES=(\s*/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm /; s/ )/)/' /etc/mkinitcpio.conf
