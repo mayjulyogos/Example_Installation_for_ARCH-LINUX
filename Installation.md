@@ -298,23 +298,27 @@ sudo pacman -S mesa lib32-mesa xf86-video-amdgpu vulkan-radeon lib32-vulkan-rade
 <br>
 
 ## NVIDIA GPU Configuration
-- These configurations assume you're using the proprietary NVIDIA kernel modules and GRUB. Ensure the NVIDIA modules are compatible with your installed kernel and driver package.
+> These configurations assume you're using the proprietary NVIDIA kernel modules and GRUB. Ensure the NVIDIA modules are compatible with your installed kernel and driver package.
 
 ### 1. Configure NVIDIA Kernel Modules
-- Add the following line to /etc/mkinitcpio.conf
-- Explanation: Ensures that the essential NVIDIA kernel modules are loaded early during the boot process. This helps initialize the NVIDIA GPU and its display components before the graphical environment starts.
+- Add the following line to `/etc/mkinitcpio.conf`
+> **Explanation:** Ensures that the essential NVIDIA kernel modules are loaded early during the boot process. This helps initialize the NVIDIA GPU and its display components before the graphical environment starts.
 ```text
 MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 ```
 
+<br>
+
 ### 2. Configure GRUB Kernel Parameters
-- Explanation: Configures the kernel boot parameters to optimize NVIDIA GPU initialization and system security.
+> **Explanation:** Configures the `kernel boot parameters` to optimize `NVIDIA GPU initialization` and `system security`.
 ```text
 GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native lsm=landlock,lockdown,bpf"
 ```
 
+<br>
+
 ### 3. Apply the Configuration Changes
-- After modifying both files, regenerate the initramfs and update GRUB:
+- After modifying both files, **regenerate** the `initramfs` and **update** `GRUB`
 ```bash
 sudo mkinitcpio -P
 sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -330,6 +334,8 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 | `acpi_backlight=native`                   | Uses native ACPI backlight control for laptop screen brightness.                 |
 | `apparmor=1`                              | Enables the AppArmor security module.                                            |
 | `lsm=landlock,lockdown,yama,bpf`          | Specifies the order in which Linux Security Modules (LSMs) are initialized.      |
+
+<br>
 
 ---
 
