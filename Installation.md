@@ -310,7 +310,7 @@ MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 ### 2. Configure GRUB Kernel Parameters
 - Explanation: Configures the kernel boot parameters to optimize NVIDIA GPU initialization and system security.
 ```text
-GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native apparmor=1 lsm=landlock,lockdown,yama,apparmor,bpf"
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet rhgb rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1 nvidia-drm.fbdev=1 acpi_backlight=native lsm=landlock,lockdown,bpf"
 ```
 
 ### 3. Apply the Configuration Changes
@@ -329,7 +329,7 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 | `nvidia-drm.fbdev=1`                      | Enables NVIDIA DRM framebuffer device support.                                   |
 | `acpi_backlight=native`                   | Uses native ACPI backlight control for laptop screen brightness.                 |
 | `apparmor=1`                              | Enables the AppArmor security module.                                            |
-| `lsm=landlock,lockdown,yama,apparmor,bpf` | Specifies the order in which Linux Security Modules (LSMs) are initialized.      |
+| `lsm=landlock,lockdown,yama,bpf`          | Specifies the order in which Linux Security Modules (LSMs) are initialized.      |
 
 ---
 
