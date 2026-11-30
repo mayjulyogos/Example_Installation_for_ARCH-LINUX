@@ -16,7 +16,7 @@ echo KEYMAP=us > /etc/vconsole.conf
 <br>
 
 ## Step 2. Verify Boot Mode
-* If the directory exists and doesn't error, you are in UEFI mode. If it doesn't exist, you are using BIOS mode and please keep attention of the following steps which there are some perts will be specified for BIOS mode (so there are some changes).
+> If the directory exists and doesn't error, you are in UEFI mode. If it doesn't exist, you are using BIOS mode and please keep attention of the following steps which there are some perts will be specified for BIOS mode (so there are some changes).
 ```bash
 ls /sys/firmware/efi/efivars 
 ```
@@ -369,7 +369,7 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
 ## Step 13. Snapper + grub-btrfs Atomic Rollback System
 
-This gives you Fedora Atomic / NixOS-style rollbacks on top of your existing btrfs layout (`@`, `@home`, `@cache`, `@log`). Every `pacman` transaction from here on automatically creates a bootable restore point — no manual snapshotting needed for normal use.
+> This gives you Fedora Atomic / NixOS-style rollbacks on top of your existing btrfs layout (`@`, `@home`, `@cache`, `@log`). Every `pacman` transaction from here on automatically creates a bootable restore point — no manual snapshotting needed for normal use.
 
 ## For UEFI mode
 
@@ -385,7 +385,7 @@ sudo pacman -S --noconfirm snapper grub-btrfs inotify-tools snap-pac
 <br>
 
 ### Step 13.2. Create a dedicated `@snapshots` subvolume
-Your original partitioning (Step 5) didn't create a subvolume for snapshots, so add one now. This must be a sibling of `@`, not nested inside it, or recursive snapshotting will break.
+> Your original partitioning (Step 5) didn't create a subvolume for snapshots, so add one now. This must be a sibling of `@`, not nested inside it, or recursive snapshotting will break.
 ```bash
 # Temporarily mount the top-level (unnamed) subvolume of the btrfs filesystem
 sudo mkdir -p /mnt/btrfs-root
@@ -423,7 +423,7 @@ findmnt /.snapshots
 <br>
 
 ### Step 13.4. Initialize the snapper config
-`snapper create-config` wants to create its own `.snapshots` subvolume, so we let it create one, then swap in the one we already mounted.
+> `snapper create-config` wants to create its own `.snapshots` subvolume, so we let it create one, then swap in the one we already mounted.
 ```bash
 # 1. Remove the empty directory (if it exists) to ensure a clean mount point
 sudo umount /.snapshots
@@ -477,7 +477,7 @@ SNAPPER_CONFIGS=""
 ```bash
 sudo nano /etc/snapper/configs/root
 ```
-Set these values:
+- Set these values:
 ```
 TIMELINE_CREATE="yes"
 TIMELINE_LIMIT_HOURLY="5"
@@ -485,9 +485,9 @@ TIMELINE_LIMIT_DAILY="7"
 TIMELINE_LIMIT_WEEKLY="4"
 TIMELINE_LIMIT_MONTHLY="3"
 ```
-Ctrl + O, Enter, then Ctrl + X to save and exit.
+> Note: Ctrl + O, Enter, then Ctrl + X to save and exit.
 
-Enable the timers that create and clean up timeline snapshots:
+- Enable the timers that create and clean up timeline snapshots:
 ```bash
 sudo systemctl enable --now snapper-timeline.timer
 sudo systemctl enable --now snapper-cleanup.timer
@@ -503,37 +503,37 @@ sudo systemctl enable --now grub-btrfsd
 # Build the initial snapshot submenu (your EFI is at /boot)
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
-From this point on, `grub-btrfsd` watches `/.snapshots` and regenerates `/boot/grub/grub.cfg` automatically every time `snap-pac` creates a snapshot. You don't need to re-run `grub-mkconfig` manually going forward.
+> From this point on, `grub-btrfsd` watches `/.snapshots` and regenerates `/boot/grub/grub.cfg` automatically every time `snap-pac` creates a snapshot. You don't need to re-run `grub-mkconfig` manually going forward.
 
 <br>
 
 ### Step 13.7. (Optional) Track `/home` separately
-Because `@home` is its own subvolume, the root config above does **not** cover it — a system rollback won't touch your personal files, which is usually what you want. If you'd also like undo history for `/home`:
+> Because `@home` is its own subvolume, the root config above does **not** cover it — a system rollback won't touch your personal files, which is usually what you want. If you'd also like undo history for `/home`:
 ```bash
 sudo snapper -c home create-config /home
 ```
-It shares the same `snapper-timeline.timer` and `snapper-cleanup.timer` already enabled above.
+> It shares the same `snapper-timeline.timer` and `snapper-cleanup.timer` already enabled above.
 
 <br>
 
 ### Step 13.8. Make the snapshot submenu easy to find and keep it short
-grub-btrfs always nests snapshots inside a submenu — there's no supported config option to fully flatten them onto the main GRUB page (this isn't exposed by the tool, despite some guides online claiming otherwise). What you *can* do is name the submenu clearly and keep it short so it's fast to use:
+> grub-btrfs always nests snapshots inside a submenu — there's no supported config option to fully flatten them onto the main GRUB page (this isn't exposed by the tool, despite some guides online claiming otherwise). What you *can* do is name the submenu clearly and keep it short so it's fast to use:
 ```bash
 sudo nano /etc/default/grub-btrfs/config
 ```
-Give the submenu a distinct name so it stands out on the boot screen:
+> Give the submenu a distinct name so it stands out on the boot screen:
 ```
 GRUB_BTRFS_SUBMENUNAME="Rollback to Snapshot"
 ```
-Cap how many snapshots populate the menu, so it doesn't get flooded over time (timeline snapshots accumulate fast with the hourly/daily retention enabled in Step 13.5):
+> Cap how many snapshots populate the menu, so it doesn't get flooded over time (timeline snapshots accumulate fast with the hourly/daily retention enabled in Step 13.5):
 ```
 GRUB_BTRFS_LIMIT="10"
 ```
-Save (Ctrl + O, Enter) and exit (Ctrl + X), then regenerate GRUB once to apply it:
+> Save (Ctrl + O, Enter) and exit (Ctrl + X), then regenerate GRUB once to apply it:
 ```bash
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
-From now on `grub-btrfsd` keeps this configuration applied automatically as new snapshots are created — no need to repeat this step. In practice, this means one extra Enter press at boot to open the submenu, then pick your snapshot — there's no safe way around that extra step without hand-patching a file that pacman will overwrite on the next `grub-btrfs` update.
+> From now on `grub-btrfsd` keeps this configuration applied automatically as new snapshots are created — no need to repeat this step. In practice, this means one extra Enter press at boot to open the submenu, then pick your snapshot — there's no safe way around that extra step without hand-patching a file that pacman will overwrite on the next `grub-btrfs` update.
 
 <br>
 
@@ -549,8 +549,8 @@ sudo snapper -c root list
 sudo snapper -c root create --description "new regular snapshot"
 ```
 
-Boot into a snapshot to inspect it (non-destructive, read-only):
-Reboot → in the GRUB menu select `Arch Linux snapshots` → pick the timestamped entry.
+> Boot into a snapshot to inspect it (non-destructive, read-only):
+> Reboot → in the GRUB menu select `Arch Linux snapshots` → pick the timestamped entry.
 
 **Actually roll back to a snapshot** (your current state is preserved as a new snapshot first, so this is non-destructive):
 ```bash
@@ -564,15 +564,15 @@ systemctl reboot
 sudo snapper -c root status 40..42
 ```
 
-SAFE:
-Boot snapshot → inspect
+> SAFE:
+> Boot snapshot → inspect
+> 
+> DESTRUCTIVE:
+> snapper rollback → change system state
+>
+> No changes are needed to any pacman/yay commands elsewhere in this guide — `snap-pac` hooks into pacman transactions automatically, including AUR builds installed via `yay` since it calls pacman under the hood.
 
-DESTRUCTIVE:
-snapper rollback → change system state
 
-No changes are needed to any pacman/yay commands elsewhere in this guide — `snap-pac` hooks into pacman transactions automatically, including AUR builds installed via `yay` since it calls pacman under the hood.
-
-<br>
 
 ### If unable to boot into system
 ```
