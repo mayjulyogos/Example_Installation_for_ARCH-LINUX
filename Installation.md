@@ -310,17 +310,18 @@ sudo pacman -S cuda
 
 ## Step 11. Configure Audio and Bluetooth
 ```bash
-sudo pacman -Syu
-pacman -S \
-pipewire \
-wireplumber \
-pipewire-alsa \
-pipewire-pulse \
-pipewire-jack \
-alsa-utils \
-sof-firmware \
-alsa-firmware
+# Install Firmware and Audio Stack Packages
+sudo pacman -S --needed pipewire wireplumber pipewire-alsa pipewire-pulse pipewire-jack alsa-utils sof-firmware alsa-firmware
 
+# Load the Intel SOF Kernel Module
+sudo modprobe snd_sof_pci_intel_tgl
+
+# Enable and Start Pipewire User Service
+systemctl --user enable --now pipewire.socket pipewire-pulse.socket pipewire.service pipewire-pulse.service wireplumber.service
+
+
+
+# Install Bluetooth Packages
 pacman -S bluez bluez-utils
 
 systemctl enable --now bluetooth.service
