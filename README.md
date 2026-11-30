@@ -8,23 +8,24 @@
 <br>
 
 ## Features
-* UEFI and BIOS Booting via GRUB.
-* Btrfs Subvolume Layout (@, @home, @cache, @log, @snapshots).
-* Audio & Bluetooth Setup using PipeWire and WirePlumber.
-* Security Hardening using firewalld.
-* Btrfs Snapshot Setup
+* **UEFI and BIOS Booting via GRUB**
+* **Btrfs Subvolume Layout (@, @home, @cache, @log, @snapshots)**
+* **GPU Driver**
+* **Audio & Bluetooth Setup using PipeWire and WirePlumber**
+* **Security Hardening using firewalld**
+* **Btrfs Snapshot Setup**
 
 <br>
 
 ## Prerequisites
-* Target Disk: /dev/nvme0n1 (adjust drive naming accordingly for /dev/sda or /dev/sda1).
-* Firmware Mode: UEFI or BIOS.
-* Active Internet Connection: Wi-Fi (via iwctl) or Ethernet.
+* **Target Disk:** `/dev/nvme0n1` (adjust drive naming accordingly for `/dev/sda` or `/dev/sda1`).
+* **Firmware Mode:** `UEFI` or `BIOS`.
+* **Active Internet Connection:** `Wi-Fi` (via `iwctl`) or `Ethernet`.
 
 <br>
 
 ## Disclaimer
-* No Warranties: The scripts, commands, and instructions contained in this repository are provided without warranty of any kind, express or implied. Use them at your own risk.
-* Risk of Data Loss: Modifying system partitions, installing custom kernel modules, or executing system-level commands can result in data loss or unbootable systems. Always back up important data before performing system modifications.
-* Not Official Documentation: This is a personal installation workflow and is not officially affiliated with or endorsed by Arch Linux or any related software projects. Always refer to official documentation (e.g., the Arch Wiki) for authoritative guides.
-* Hardware Variability: Commands and driver instructions may vary depending on your specific hardware configuration. Verify all hardware identifiers (e.g., drive paths like /dev/nvme0n1) before execution.
+* **No Warranties:** The scripts, commands, and instructions contained in this repository are provided without warranty of any kind, express or implied. Use them at your own risk.
+* **Risk of Data Loss:** Modifying system partitions, installing custom kernel modules, or executing system-level commands can result in data loss or unbootable systems. Always back up important data before performing system modifications.
+* **Not Official Documentation:** This is a personal installation workflow and is not officially affiliated with or endorsed by Arch Linux or any related software projects. Always refer to official documentation (e.g., the Arch Wiki) for authoritative guides.
+* **Hardware Variability:** Commands and driver instructions may vary depending on your specific hardware configuration. Verify all hardware identifiers (e.g., drive paths like /dev/nvme0n1) before execution.
