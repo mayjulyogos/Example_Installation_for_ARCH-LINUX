@@ -400,6 +400,61 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
 <br>
 
+## Harden your system security
+- Tweak these following kernel parameters that can improve security.
+```bash
+sudo nano /etc/sysctl.d/99-security.conf
+```
+
+- Paste this following lines into the `99-security.conf` file
+```bash
+# Prevent kernel pointer leaks
+kernel.kptr_restrict = 2
+
+# Restrict access to kernel logs
+kernel.dmesg_restrict = 1
+
+# Restrict kernel debugging through ptrace
+kernel.yama.ptrace_scope = 1
+
+# Restrict unprivileged BPF
+kernel.unprivileged_bpf_disabled = 1
+
+# Disable unprivileged user namespaces
+# Only enable if your applications do not need them
+# kernel.unprivileged_userns_clone = 0
+
+# Enable ASLR
+kernel.randomize_va_space = 2
+
+# Ignore ICMP broadcast requests
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+
+# Enable reverse path filtering
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+
+# Disable accepting ICMP redirects
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+
+# Disable sending ICMP redirects
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+```
+> Press `Ctrl + S` to `save` and `Ctrl + X` to `exit`
+
+- Apply Changes
+```bash
+sudo sysctl --system
+```
+
+<br>
+
+---
+
+<br>
+
 ## Step 13. Snapper + grub-btrfs Atomic Rollback System
 
 > This gives you Fedora Atomic / NixOS-style rollbacks on top of your existing btrfs layout (`@`, `@home`, `@cache`, `@log`). Every `pacman` transaction from here on automatically creates a bootable restore point — no manual snapshotting needed for normal use.
