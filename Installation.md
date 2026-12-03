@@ -660,9 +660,10 @@ sudo snapper -c root status 40..42
 >
 > No changes are needed to any pacman/yay commands elsewhere in this guide — `snap-pac` hooks into pacman transactions automatically, including AUR builds installed via `yay` since it calls pacman under the hood.
 
-
+<br>
 
 ### If unable to boot into system
+> Boot into `arch linux installation environment` with your `bootable usb` which boot `arch linux iso`
 ```
 # 1. Mount your main @ subvolume to /mnt
 mount -o subvol=@ /dev/nvme0n1p3 /mnt
